@@ -1,4 +1,4 @@
-name: Upload PrimeOS to Release
+name: Upload PrimeOS to Relea1se
 
 on:
   workflow_dispatch:
