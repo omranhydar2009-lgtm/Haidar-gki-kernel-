@@ -1,0 +1,63 @@
+
+name: Haider@LI9 Kernel Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  build:
+    name: Build Haider@LI9
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger WildKernels Build
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const workflows = await github.rest.actions.listRepoWorkflows({
+              owner: context.repo.owner,
+              repo: context.repo.repo
+            });
+
+            const target = workflows.data.workflows.find(
+              w => w.path === ".github/workflows/main.yml"
+            );
+
+            if (!target) {
+              throw new Error("Original Build Kernels workflow not found");
+            }
+
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: target.id,
+              ref: "main",
+              inputs: {
+                release_type: "CI",
+                kernel_build_version: "6.6.x-android15",
+                os_patch_level: "66",
+                page_size: "4k",
+                brand_name: "Haider@LI9",
+                keep_kmi: "true",
+                commit_mode: "verified",
+                root_flavor: "KernelSU-Next",
+                use_susfs: "true",
+                use_nomount: "false",
+                use_bbg: "false",
+                use_net: "true",
+                use_ds: "false",
+                use_usba: "false",
+                use_ntsync: "false",
+                use_ptrace: "true",
+                use_unicode: "true",
+                use_perf: "false",
+                use_bpf: "true",
+                use_misc: "true",
+                allow_version_mismatch: "false",
+                test_release_notes: "false"
+              }
+            });
